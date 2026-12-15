@@ -147,6 +147,8 @@ export function onKeyDown(e) {
   }
   if (!p && key === '^ContextMenu')
     return onContext.call(this, e);
+  if (!p && key === Keys.OPEN_POPUP) // own: configurable key that opens the popup
+    return openPopupByKey(e);
   if (!p || e.repeat)
     return;
   switch (key) {
@@ -307,6 +309,19 @@ export function onContext(e) {
   } else if (p) {
     setTimeout(App.deactivate, SETTLE_TIME, {wait: true});
   }
+}
+
+/** Own addition: the "Open popup" hotkey (keys.js) starts the popup for the hovered target,
+ * like a right-click does in onContext(), whatever "Popup shows on" is set to. */
+function openPopupByKey(e) {
+  if (!ai.node && hoverEvent)
+    onMouseOverThrottled(true);
+  if (!ai.node)
+    return; // nothing hovered: leave the key to the page
+  clearTimeout(ai.timer); // "automatically" may still be waiting for its delay
+  ai.force = true;
+  App.start();
+  dropEvent(e);
 }
 
 export function onVisibility(/*e*/) {

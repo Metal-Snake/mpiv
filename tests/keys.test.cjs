@@ -56,6 +56,16 @@ test('a key bound twice goes to the action listed first', async () => {
     [['KeyX', ['Next (in album)', 'Download']]]);
 });
 
+test('keys of "Open popup" become OPEN_POPUP, other keys stay', async () => {
+  const {translate, OPEN_POPUP} = await loadKeys();
+  const config = {open: ['^ArrowDown']};
+  assert.equal(translate('^ArrowDown', config), OPEN_POPUP);
+  assert.equal(translate('ArrowDown', config), 'ArrowDown');
+  assert.equal(translate('ArrowRight', config), 'ArrowRight');
+  // without own keys nothing opens the popup
+  assert.notEqual(translate('^ArrowDown', {}), OPEN_POPUP);
+});
+
 test('only changed actions are stored', async () => {
   const {changedKeys, effectiveKeys} = await loadKeys();
   const keys = effectiveKeys({});

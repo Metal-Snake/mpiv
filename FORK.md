@@ -20,6 +20,8 @@ Each lives in files of its own where possible; lines changed in upstream files c
   translates the pressed key, so upstream's `switch` stays as it is), `src/config.js`
   (`keys` default), `src/setup.js` (render and collect), `src/setup-view.js` (adds the
   section), `types.d.ts`. Stored in `cfg.keys`, only the actions the user changed.
+  The action "Open popup" (no default key) is handled in `src/events.js` before upstream's
+  `switch`, by `openPopupByKey()`, the way a right-click starts the popup.
 - Settings dialog scrolls when the window is too low (upstream let it spill out of the
   dialog): CSS in `src/setup-view.js` (`ul` gets `overflow-y`, a lower `min-height`; only
   the host rules shrink, down to `6em`) and class `rules` on their `li`.

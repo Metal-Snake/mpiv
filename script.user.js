@@ -2266,7 +2266,9 @@ function defaultParser(text, doc2, docUrl, m, rule) {
 }
 
 // src/keys.js
+var OPEN_POPUP = "mpiv:openPopup";
 var ACTIONS = [
+  { id: "open", label: "Open popup (on hover)", keys: [], token: OPEN_POPUP },
   { id: "next", label: "Next (in album)", keys: ["ArrowRight", "KeyJ"] },
   { id: "prev", label: "Previous (in album)", keys: ["ArrowLeft", "KeyK"] },
   { id: "zoomIn", label: "Zoom in", keys: ["Equal", "NumpadAdd"] },
@@ -2322,9 +2324,9 @@ function buildTranslation(keysConfig) {
   for (const { keys } of ACTIONS)
     for (const key of keys)
       translation.set(key, "");
-  for (const { id, keys } of [...ACTIONS].reverse())
+  for (const { id, keys, token } of [...ACTIONS].reverse())
     for (const key of keysByAction[id])
-      translation.set(key, keys[0]);
+      translation.set(key, token || keys[0]);
   return translation;
 }
 function translate(key, keysConfig) {
@@ -3841,6 +3843,8 @@ function onKeyDown2(e) {
   }
   if (!p && key === "^ContextMenu")
     return onContext.call(this, e);
+  if (!p && key === OPEN_POPUP)
+    return openPopupByKey(e);
   if (!p || e.repeat)
     return;
   switch (key) {
@@ -3991,6 +3995,16 @@ function onContext(e) {
   } else if (p) {
     setTimeout(deactivate, SETTLE_TIME, { wait: true });
   }
+}
+function openPopupByKey(e) {
+  if (!ai.node && hoverEvent)
+    onMouseOverThrottled(true);
+  if (!ai.node)
+    return;
+  clearTimeout(ai.timer);
+  ai.force = true;
+  start();
+  dropEvent(e);
 }
 function onVisibility() {
   ctrl = false;

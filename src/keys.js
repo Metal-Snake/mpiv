@@ -9,11 +9,18 @@
 // default key that is no longer bound to its action into '' (no action, like an unknown key).
 // This keeps the change to upstream's code to one line, so upstream merges stay easy.
 //
+// "Open popup" has no default key and no case in upstream's switch: its keys are translated
+// into OPEN_POPUP, which events.onKeyDown() handles before the switch while no popup is shown.
+//
 // This file has no imports, so tests can load it in Node.
 
-/** Actions in the order the settings dialog shows them; the first key is the one
- * events.onKeyDown() handles. */
+/** What translate() returns for the keys of the "Open popup" action. */
+export const OPEN_POPUP = 'mpiv:openPopup';
+
+/** Actions in the order the settings dialog shows them; the first key (or `token`) is the
+ * one events.onKeyDown() handles. */
 export const ACTIONS = [
+  {id: 'open', label: 'Open popup (on hover)', keys: [], token: OPEN_POPUP},
   {id: 'next', label: 'Next (in album)', keys: ['ArrowRight', 'KeyJ']},
   {id: 'prev', label: 'Previous (in album)', keys: ['ArrowLeft', 'KeyK']},
   {id: 'zoomIn', label: 'Zoom in', keys: ['Equal', 'NumpadAdd']},
@@ -95,9 +102,9 @@ function buildTranslation(keysConfig) {
       translation.set(key, '');
   // ...then the actual bindings, which also win over a default key of another action.
   // If a key is bound twice, the first action in ACTIONS wins.
-  for (const {id, keys} of [...ACTIONS].reverse())
+  for (const {id, keys, token} of [...ACTIONS].reverse())
     for (const key of keysByAction[id])
-      translation.set(key, keys[0]);
+      translation.set(key, token || keys[0]);
   return translation;
 }
 
