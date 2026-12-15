@@ -3081,6 +3081,11 @@ var CSS_SETUP = (
   }
 `
 );
+function cssSectionOnToggle() {
+  const textarea = this.querySelector("#css");
+  if (this.open && textarea && !textarea.style.height)
+    textarea.style.minHeight = Math.min(Math.max(textarea.scrollHeight, 40), innerHeight / 4) + "px";
+}
 function createSetupElement() {
   const MPIV_BASE_URL = "https://github.com/tophf/mpiv/wiki/";
   const scalesHint = "Leave it empty and click Apply or OK to restore the default values.";
@@ -3301,7 +3306,9 @@ function createSetupElement() {
           $new("label", ["Padding", $new("span", $newRange("uiPadding", "Padding: $px"))]),
           $new("label", ["Margin", $new("span", $newRange("uiMargin", "Margin: $px"))])
         ]),
-        $new("li", [
+        // own: collapsible like "Help & hotkeys...", collapsed by default
+        $new("li", $new("details", { ontoggle: cssSectionOnToggle }, [
+          $new("summary", { style: "cursor: pointer; margin-bottom: .25em" }, $new("b", "Custom CSS...")),
           $newLink("Custom CSS:", `${MPIV_BASE_URL}Custom-CSS`),
           " e.g. ",
           $new("b", "#mpiv-popup { animation: none !important }"),
@@ -3315,7 +3322,7 @@ function createSetupElement() {
             $new("textarea#css", { spellcheck: false }),
             $new("textarea#_cssApp", { spellcheck: false, hidden: true, readOnly: true, rows: 30 })
           ])
-        ]),
+        ])),
         $new("li.flex", { style: "justify-content: space-between;" }, [
           $new(
             "div",

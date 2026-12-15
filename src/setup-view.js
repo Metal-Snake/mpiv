@@ -348,6 +348,14 @@ export const CSS_SETUP = /*language=css*/ `
   }
 `;
 
+/** Own: setup.js sizes the CSS field to its text when the dialog opens, but a collapsed
+ * field has no height yet, so size it again when the section is opened. */
+function cssSectionOnToggle() {
+  const textarea = this.querySelector('#css');
+  if (this.open && textarea && !textarea.style.height)
+    textarea.style.minHeight = Math.min(Math.max(textarea.scrollHeight, 40), innerHeight / 4) + 'px';
+}
+
 export function createSetupElement() {
   const MPIV_BASE_URL = 'https://github.com/tophf/mpiv/wiki/';
   const scalesHint = 'Leave it empty and click Apply or OK to restore the default values.';
@@ -532,7 +540,9 @@ export function createSetupElement() {
           $new('label', ['Padding', $new('span', $newRange('uiPadding', 'Padding: $px'))]),
           $new('label', ['Margin', $new('span', $newRange('uiMargin', 'Margin: $px'))]),
         ]),
-        $new('li', [
+        // own: collapsible like "Help & hotkeys...", collapsed by default
+        $new('li', $new('details', {ontoggle: cssSectionOnToggle}, [
+          $new('summary', {style: 'cursor: pointer; margin-bottom: .25em'}, $new('b', 'Custom CSS...')),
           $newLink('Custom CSS:', `${MPIV_BASE_URL}Custom-CSS`),
           ' e.g. ', $new('b', '#mpiv-popup { animation: none !important }'),
           $newLink('View the built-in CSS', '', {
@@ -545,7 +555,7 @@ export function createSetupElement() {
             $new('textarea#css', {spellcheck: false}),
             $new('textarea#_cssApp', {spellcheck: false, hidden: true, readOnly: true, rows: 30}),
           ]),
-        ]),
+        ])),
         $new('li.flex', {style: 'justify-content: space-between;'}, [
           $new('div',
             $newLink('Custom host rules:', `${MPIV_BASE_URL}Custom-host-rules`)),
