@@ -5,6 +5,7 @@ import * as GM from './gm.js';
 import * as KeysView from './keys-view.js';
 import * as Menu from './menu.js';
 import * as Req from './request.js';
+import * as RuleSearch from './rule-search.js';
 import * as Ruler from './ruler.js';
 import {createSetupElement, CSS_SETUP_MAX_Y, CSS_SETUP_X} from './setup-view.js';
 import {globalStyle, updateStyles} from './styles.js';
@@ -360,7 +361,8 @@ async function setupRuleInstaller(e) {
         'Double-click the rule (or select and press Enter) to add it. ',
         'Click ', $new('code', 'Apply'), ' or ', $new('code', 'OK'), ' to confirm.',
       ]),
-      el
+      el,
+      RuleSearch.attach(el, rules, UI._search) // own: "Search" filters the wiki rules too
     );
     if (i) requestAnimationFrame(() => {
       const optY = el.selectedOptions[0].offsetTop - el.offsetTop;
@@ -378,8 +380,8 @@ async function setupRuleInstaller(e) {
         tr.cells[0].textContent.trim(),
         Ruler.fromElement(tr.cells[1]),
       ])
-      .filter(([name, r]) =>
-        name && r && (!r.d || hostname.includes(r.d)))
+      // own: keep the rules of other sites too, rule-search.js hides them until searched
+      .filter(([name, r]) => name && r)
       .sort(([a], [b]) =>
         (a = a.toLowerCase()) < (b = b.toLowerCase()) ? -1 :
           a > b ? 1 :

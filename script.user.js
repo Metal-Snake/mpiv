@@ -2732,6 +2732,33 @@ function onAltToggled() {
   reRegisterAlt();
 }
 
+// src/rule-search.js
+function attach(select, rules2, search) {
+  const options = [...select.options];
+  rules2.forEach(([name, rule], index) => {
+    const option = options[index];
+    option.forThisSite = !rule.d || hostname.includes(rule.d);
+    option.searchText = `${name}
+${JSON.stringify(rule)}`.toLowerCase();
+  });
+  const status = $new("div", { style: "margin-top: .25em" });
+  const filter = () => {
+    const text = search.value.trim().toLowerCase();
+    let shown = 0;
+    for (const option of options) {
+      option.hidden = text ? !option.searchText.includes(text) : !option.forThisSite;
+      shown += !option.hidden;
+    }
+    const selected = select.selectedOptions[0];
+    if (!selected || selected.hidden)
+      select.selectedIndex = options.findIndex((option) => !option.hidden);
+    status.textContent = text ? `${shown} of ${options.length} wiki rules match "${search.value.trim()}".` : `${shown} of ${options.length} wiki rules can apply to this site. Type in "Search" above to search all of them.`;
+  };
+  search.addEventListener("input", filter);
+  filter();
+  return status;
+}
+
 // src/setup-view.js
 var CSS_SETUP_X = 20;
 var CSS_SETUP_MAX_Y = 200;
@@ -3709,7 +3736,9 @@ async function setupRuleInstaller(e) {
         $new("code", "OK"),
         " to confirm."
       ]),
-      el
+      el,
+      attach(el, rules2, UI._search)
+      // own: "Search" filters the wiki rules too
     );
     if (i) requestAnimationFrame(() => {
       const optY = el.selectedOptions[0].offsetTop - el.offsetTop;
@@ -3723,7 +3752,7 @@ async function setupRuleInstaller(e) {
     return [...$$("#wiki-body tr", doc2)].map((tr) => [
       tr.cells[0].textContent.trim(),
       fromElement(tr.cells[1])
-    ]).filter(([name, r]) => name && r && (!r.d || hostname.includes(r.d))).sort(([a], [b]) => (a = a.toLowerCase()) < (b = b.toLowerCase()) ? -1 : a > b ? 1 : 0);
+    ]).filter(([name, r]) => name && r).sort(([a], [b]) => (a = a.toLowerCase()) < (b = b.toLowerCase()) ? -1 : a > b ? 1 : 0);
   }
   function findMatchingRuleIndex() {
     const dottedHost = `.${hostname}.`;

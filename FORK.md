@@ -36,6 +36,11 @@ Each lives in files of its own where possible; lines changed in upstream files c
 - "Custom host rules..." is collapsible and collapsed by default, without a scrollbar of its
   own: `src/setup-view.js` (`details#_rulesSection` around header, rules and `#_rules2`);
   `src/setup.js` opens it in `installRule()` and `setupRuleInstaller()` ("Find rule...").
+- "Search" of the host rules also filters the wiki rules of "Find rule...": `src/rule-search.js`.
+  `extractRules()` in `src/setup.js` keeps the rules of other sites too (upstream drops
+  them); with an empty search only the rules that can apply to the site are shown, as before,
+  with text all rules are searched (name and rule). One `RuleSearch.attach()` call in
+  `setupRuleInstaller()`.
 
 ## Branches and remotes
 
