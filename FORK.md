@@ -58,8 +58,8 @@ Each lives in files of its own where possible; lines changed in upstream files c
 ## Branches and remotes
 
 - `main`: the own version (upstream plus own changes).
-- `origin`: the own fork on GitHub, https://github.com/Metal-Snake/mpiv. Nothing has been
-  pushed to it yet; push only on purpose.
+- `origin`: the own fork on GitHub, https://github.com/Metal-Snake/mpiv. Its only branch
+  and default is `main`; it has no `master` (upstream comes from the `upstream` remote).
 
 ## No private values on GitHub
 
