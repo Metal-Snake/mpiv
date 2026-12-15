@@ -41,7 +41,8 @@ gallery), #136 (limit preview size).
 
 Skipped as old or already upstream: mrtnmtth m4v (2022), Fawkes-Allen Flickr api_key
 (2021), jeffreychuuu c/i keys (upstream has them), gxmobile Minus/Equal zoom (upstream
-has it), darkred Instagram rule (2022, rewritten upstream), Frestein (default change only).
+has it), darkred Instagram rule (2022, rewritten upstream), Frestein (default change only),
+necaran github.com rule (2024, identical in upstream `src/ruler.js`).
 
 ## Decided
 

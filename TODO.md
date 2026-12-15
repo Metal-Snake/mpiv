@@ -19,7 +19,5 @@ before taking any of it.
       merges its own version; then keep upstream's and re-add only what is missing.
 - [ ] twio142/mpiv `main`: copy image/URL to clipboard (bbcbefa), Google Lens reverse
       search on G (4017431).
-- [ ] necaran/mpiv `master`: github.com rule (ea228e9, dea6d8c, 2024); check whether
-      still needed.
 - [ ] Own idea: configurable keys (today hard-coded in `src/events.js`). tophf suggested
       a configurable video confirmation key in #141; upstream may build this itself.
