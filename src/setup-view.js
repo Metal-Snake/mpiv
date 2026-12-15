@@ -53,7 +53,7 @@ export const CSS_SETUP = /*language=css*/ `
     flex-shrink: 1;
     min-height: 6em;
   }
-  li.options {
+  li.options, .options { /* own: also the style row in its details */
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -70,11 +70,11 @@ export const CSS_SETUP = /*language=css*/ `
   li.row input {
     margin-right: .25em;
   }
-  li.stretch label {
+  li.stretch label, .stretch label {
     flex: 1;
     white-space: nowrap;
   }
-  li.stretch label > span {
+  li.stretch label > span, .stretch label > span {
     display: flex;
     flex-direction: row;
     flex: 1;
@@ -513,36 +513,37 @@ export function createSetupElement() {
               "Show a switch for 'auto-start' mode in userscript manager menu"),
           ]),
         ]),
-        $new('li.options.stretch', [
-          $new('label', [
-            'Background',
-            $new('span', [
-              $new('input#uiBackgroundColor', {type: 'color'}), $new('u'),
-              $newRange('uiBackgroundOpacity', 'Opacity: $%'),
-            ]),
-          ]),
-          $new('label', [
-            'Border color, opacity, size',
-            $new('span', [
-              $new('input#uiBorderColor', {type: 'color'}), $new('u'),
-              $newRange('uiBorderOpacity', 'Opacity: $%'),
-              $newRange('uiBorder', 'Border size: $px', 0, 20),
-            ]),
-          ]),
-          $new('label', [
-            'Shadow color, opacity, size',
-            $new('span', [
-              $new('input#uiShadowColor', {type: 'color'}), $new('u'),
-              $newRange('uiShadowOpacity', 'Opacity: $%'),
-              $newRange('uiShadow', 'Shadow blur radius: $px\n"0" disables the shadow.', 0, 20),
-            ]),
-          ]),
-          $new('label', ['Padding', $new('span', $newRange('uiPadding', 'Padding: $px'))]),
-          $new('label', ['Margin', $new('span', $newRange('uiMargin', 'Margin: $px'))]),
-        ]),
         // own: collapsible like "Help & hotkeys...", collapsed by default
         $new('li', $new('details', {ontoggle: cssSectionOnToggle}, [
-          $new('summary', {style: 'cursor: pointer; margin-bottom: .25em'}, $new('b', 'Custom CSS...')),
+          $new('summary', {style: 'cursor: pointer; margin-bottom: .25em'},
+            $new('b', 'Style & custom CSS...')),
+          $new('div.options.stretch', {style: 'padding: .25em 0'}, [
+            $new('label', [
+              'Background',
+              $new('span', [
+                $new('input#uiBackgroundColor', {type: 'color'}), $new('u'),
+                $newRange('uiBackgroundOpacity', 'Opacity: $%'),
+              ]),
+            ]),
+            $new('label', [
+              'Border color, opacity, size',
+              $new('span', [
+                $new('input#uiBorderColor', {type: 'color'}), $new('u'),
+                $newRange('uiBorderOpacity', 'Opacity: $%'),
+                $newRange('uiBorder', 'Border size: $px', 0, 20),
+              ]),
+            ]),
+            $new('label', [
+              'Shadow color, opacity, size',
+              $new('span', [
+                $new('input#uiShadowColor', {type: 'color'}), $new('u'),
+                $newRange('uiShadowOpacity', 'Opacity: $%'),
+                $newRange('uiShadow', 'Shadow blur radius: $px\n"0" disables the shadow.', 0, 20),
+              ]),
+            ]),
+            $new('label', ['Padding', $new('span', $newRange('uiPadding', 'Padding: $px'))]),
+            $new('label', ['Margin', $new('span', $newRange('uiMargin', 'Margin: $px'))]),
+          ]),
           $newLink('Custom CSS:', `${MPIV_BASE_URL}Custom-CSS`),
           ' e.g. ', $new('b', '#mpiv-popup { animation: none !important }'),
           $newLink('View the built-in CSS', '', {

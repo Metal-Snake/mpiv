@@ -26,9 +26,10 @@ Each lives in files of its own where possible; lines changed in upstream files c
   Ctrl, "Open popup" hotkey) closes only on a click or a key, like upstream's
   "Keep playing video" does for videos. One condition added to `canClose()` in `src/app.js`,
   plus `src/config.js`, `src/setup-view.js` (checkbox) and `types.d.ts`.
-- "Custom CSS..." in the settings dialog is collapsible and collapsed by default:
-  `src/setup-view.js` (`details` around the section, `cssSectionOnToggle()` sizes the field
-  when opened).
+- "Style & custom CSS..." in the settings dialog (background, border, shadow, padding,
+  margin and custom CSS) is collapsible and collapsed by default: `src/setup-view.js`
+  (`details` around both rows, the style row is a `div` now, so `.options`/`.stretch` rules
+  no longer require an `li`; `cssSectionOnToggle()` sizes the CSS field when opened).
 - Settings dialog scrolls when the window is too low (upstream let it spill out of the
   dialog): CSS in `src/setup-view.js` (`ul` gets `overflow-y`, a lower `min-height`; only
   the host rules shrink, down to `6em`) and class `rules` on their `li`.
