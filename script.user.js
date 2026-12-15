@@ -361,6 +361,8 @@ var DEFAULTS = (
     imgtab: false,
     keepOnBlur: false,
     keepVids: false,
+    keys: {},
+    // own: configurable hotkeys, only the changed actions (see keys.js)
     mute: false,
     night: false,
     preload: false,
@@ -2263,6 +2265,110 @@ function defaultParser(text, doc2, docUrl, m, rule) {
   }
 }
 
+// src/keys.js
+var ACTIONS = [
+  { id: "next", label: "Next (in album)", keys: ["ArrowRight", "KeyJ"] },
+  { id: "prev", label: "Previous (in album)", keys: ["ArrowLeft", "KeyK"] },
+  { id: "zoomIn", label: "Zoom in", keys: ["Equal", "NumpadAdd"] },
+  { id: "zoomOut", label: "Zoom out", keys: ["Minus", "NumpadSubtract"] },
+  { id: "rotateLeft", label: "Rotate left", keys: ["KeyL"] },
+  { id: "rotateRight", label: "Rotate right", keys: ["KeyR"] },
+  { id: "flipH", label: "Flip horizontally", keys: ["KeyH"] },
+  { id: "flipV", label: "Flip vertically", keys: ["KeyV"] },
+  { id: "antialias", label: "Antialiasing", keys: ["KeyA"] },
+  { id: "caption", label: "Caption in info", keys: ["KeyC"] },
+  { id: "info", label: "Info", keys: ["KeyI"] },
+  { id: "download", label: "Download", keys: ["KeyD"] },
+  { id: "fullscreen", label: "Fullscreen", keys: ["KeyF"] },
+  { id: "mute", label: "Mute", keys: ["KeyM"] },
+  { id: "night", label: "Night mode", keys: ["KeyN"] },
+  { id: "openTab", label: "Open in tab", keys: ["KeyT"] },
+  { id: "close", label: "Close", keys: ["Escape"] }
+];
+var MODIFIER_KEYS = ["Alt", "AltGraph", "Control", "Meta", "Shift", "OS", "CapsLock"];
+var isModifierOnly = (key) => MODIFIER_KEYS.includes(key.replace(/^[!^#+]+/, ""));
+function effectiveKeys(keysConfig) {
+  const result = {};
+  for (const { id, keys } of ACTIONS) {
+    const own = keysConfig && keysConfig[id];
+    result[id] = Array.isArray(own) ? own.filter((k) => typeof k === "string" && k) : keys;
+  }
+  return result;
+}
+function changedKeys(keysByAction) {
+  const result = {};
+  for (const { id, keys } of ACTIONS) {
+    const own = keysByAction[id];
+    if (own && own.join(" ") !== keys.join(" "))
+      result[id] = own;
+  }
+  return result;
+}
+function findConflicts(keysByAction) {
+  const actionsOfKey = /* @__PURE__ */ new Map();
+  for (const { id, label } of ACTIONS)
+    for (const key of keysByAction[id] || [])
+      actionsOfKey.set(key, [...actionsOfKey.get(key) || [], label]);
+  for (const [key, labels] of actionsOfKey)
+    if (labels.length < 2)
+      actionsOfKey.delete(key);
+  return actionsOfKey;
+}
+var cachedConfig;
+var cachedTranslation;
+function buildTranslation(keysConfig) {
+  const translation = /* @__PURE__ */ new Map();
+  const keysByAction = effectiveKeys(keysConfig);
+  for (const { keys } of ACTIONS)
+    for (const key of keys)
+      translation.set(key, "");
+  for (const { id, keys } of [...ACTIONS].reverse())
+    for (const key of keysByAction[id])
+      translation.set(key, keys[0]);
+  return translation;
+}
+function translate(key, keysConfig) {
+  if (!keysConfig || !Object.keys(keysConfig).length)
+    return key;
+  if (cachedConfig !== keysConfig) {
+    cachedConfig = keysConfig;
+    cachedTranslation = buildTranslation(keysConfig);
+  }
+  const translated = cachedTranslation.get(key);
+  return translated === void 0 ? key : translated;
+}
+var KEY_NAMES = {
+  ArrowLeft: "←",
+  ArrowRight: "→",
+  ArrowUp: "↑",
+  ArrowDown: "↓",
+  Equal: "=",
+  Minus: "-",
+  Space: "Space",
+  Escape: "Esc",
+  BracketLeft: "[",
+  BracketRight: "]",
+  Backslash: "\\",
+  Semicolon: ";",
+  Quote: "'",
+  Comma: ",",
+  Period: ".",
+  Slash: "/",
+  Backquote: "`",
+  NumpadAdd: "Num +",
+  NumpadSubtract: "Num -",
+  NumpadMultiply: "Num *",
+  NumpadDivide: "Num /",
+  NumpadDecimal: "Num .",
+  NumpadEnter: "Num Enter"
+};
+var MODIFIER_NAMES = { "!": "Alt+", "^": "Ctrl+", "#": "Meta+", "+": "Shift+" };
+function displayKey(key) {
+  const [, modifiers, name] = key.match(/^([!^#+]*)(.*)$/);
+  const readable = KEY_NAMES[name] || name.replace(/^Key([A-Z])$/, (_, letter) => letter.toLowerCase()).replace(/^Digit(\d)$/, "$1").replace(/^Numpad(\d)$/, "Num $1");
+  return [...modifiers].map((m) => MODIFIER_NAMES[m]).join("") + readable;
+}
+
 // src/popup-video.js
 var ACtx;
 function create2(volume) {
@@ -2482,6 +2588,119 @@ function zoomInOut(dir) {
     ai.popup.classList.add("mpiv-zooming");
   move();
   updateDetails();
+}
+
+// src/keys-view.js
+var CSS2 = `
+  #_keys .grid {
+    display: grid;
+    grid-template-columns: repeat(2, max-content minmax(8em, 1fr) max-content);
+    gap: .2em .5em;
+    align-items: center;
+    max-height: 30vh;
+    overflow-y: auto;
+  }
+  #_keys input {
+    font: inherit;
+    min-width: 0;
+    cursor: pointer;
+  }
+  #_keys input:focus {
+    outline: 2px solid Highlight;
+  }
+  #_keys input.conflict {
+    background-color: #f888;
+  }
+  #_keys button {
+    margin: 0 1em 0 0;
+    padding: 0 .4em;
+  }
+  #_keys p {
+    margin: .3em 0;
+  }
+`;
+function createSection() {
+  return $new("details#_keys", { style: "order:1; padding-top: .5em;" }, [
+    $new("style", CSS2),
+    $new("summary", { style: "cursor: pointer" }, $new("b", "Hotkeys in the popup...")),
+    $new("p", [
+      "Click a field and press keys to add them (also with Ctrl or Alt; not with Shift, ",
+      "which zooms or closes the popup when released). ",
+      $new("kbd", "Backspace"),
+      " removes the last key, ",
+      $new("kbd", "Del"),
+      " all of them, ↺ restores the default. The help above shows the default keys."
+    ]),
+    $new("div.grid", ACTIONS.flatMap(({ id, label }) => [
+      $new("span", label),
+      $new("input", { readOnly: true, "data-action": id }),
+      $new("button", { "data-reset": id, title: "Restore the default keys" }, "↺")
+    ]))
+  ]);
+}
+function render(root2, keysConfig) {
+  const keysByAction = effectiveKeys(keysConfig);
+  for (const input of $$("#_keys input[data-action]", root2))
+    setKeys(input, keysByAction[input.dataset.action]);
+  markConflicts(root2);
+  if (root2.keysViewReady)
+    return;
+  root2.keysViewReady = true;
+  root2.addEventListener("keydown", (e) => onKeyDown(e, root2), true);
+  root2.addEventListener("click", (e) => {
+    const action = e.target.dataset && e.target.dataset.reset;
+    if (!action)
+      return;
+    e.preventDefault();
+    const { keys } = ACTIONS.find((a) => a.id === action);
+    setKeys(root2.querySelector(`#_keys input[data-action="${action}"]`), keys);
+    markConflicts(root2);
+  });
+}
+function collect(root2) {
+  const keysByAction = {};
+  for (const input of $$("#_keys input[data-action]", root2))
+    keysByAction[input.dataset.action] = getKeys(input);
+  return changedKeys(keysByAction);
+}
+function onKeyDown(e, root2) {
+  const input = e.target;
+  if (!input.dataset || !input.dataset.action)
+    return;
+  const key = describeKey(e);
+  const modifiers = eventModifiers(e);
+  if (e.key === "Tab" && (!modifiers || modifiers === "+"))
+    return;
+  e.preventDefault();
+  if (isModifierOnly(key) || e.shiftKey)
+    return;
+  let keys = getKeys(input);
+  if (key === "Backspace")
+    keys = keys.slice(0, -1);
+  else if (key === "Delete")
+    keys = [];
+  else if (!keys.includes(key))
+    keys = [...keys, key];
+  setKeys(input, keys);
+  markConflicts(root2);
+}
+var getKeys = (input) => JSON.parse(input.dataset.keys || "[]");
+function setKeys(input, keys) {
+  input.dataset.keys = JSON.stringify(keys);
+  input.value = keys.map(displayKey).join(", ");
+  input.placeholder = keys.length ? "" : "none";
+}
+function markConflicts(root2) {
+  const inputs = [...$$("#_keys input[data-action]", root2)];
+  const keysByAction = {};
+  for (const input of inputs)
+    keysByAction[input.dataset.action] = getKeys(input);
+  const conflicts = findConflicts(keysByAction);
+  for (const input of inputs) {
+    const clashes = getKeys(input).filter((key) => conflicts.has(key));
+    input.classList.toggle("conflict", clashes.length > 0);
+    input.title = clashes.map((key) => `${displayKey(key)} is also used by: ${conflicts.get(key).join(", ")}`).join("\n");
+  }
 }
 
 // src/menu.js
@@ -2909,6 +3128,8 @@ function createSetupElement() {
             ].map($newTR))
           ])
         ]),
+        createSection(),
+        // own: configurable hotkeys
         $new("li.options.stretch", [
           $newSelect("Popup shows on", "start", {
             context: "Right-click / ≡ / Ctrl",
@@ -3305,6 +3526,8 @@ async function setup({ rule } = {}) {
       css: UI.css.value.trim(),
       delay: UI.delay.valueAsNumber * 1e3,
       hosts: collectRules(),
+      keys: collect(root),
+      // own: configurable hotkeys
       scale: clamp(UI.scale.valueAsNumber / 100, 0, 1) + 1,
       scales: UI.scales.value.trim().split(/[,;]*\s+/).map((x) => x.replace(",", ".")).filter((x) => !isNaN(parseFloat(x)))
     });
@@ -3412,6 +3635,7 @@ async function setup({ rule } = {}) {
     UI.delay.valueAsNumber = uiCfg.delay / 1e3;
     UI.scale.valueAsNumber = Math.round(clamp(uiCfg.scale - 1, 0, 1) * 100);
     UI.start.onchange();
+    render(root, uiCfg.keys);
   }
 }
 function setupClickedRule(event) {
@@ -3597,8 +3821,8 @@ function onMouseScroll(e) {
   }
   dropEvent(e);
 }
-function onKeyDown(e) {
-  const key = describeKey(e);
+function onKeyDown2(e) {
+  const key = translate(describeKey(e), cfg.keys);
   const p = ai.popupShown;
   if (!p && key === "^Control") {
     addEventListener("keyup", onKeyUp, true);
@@ -3950,7 +4174,7 @@ async function init3() {
   }
   addEventListener("mouseover", onMouseOver, true);
   addEventListener("contextmenu", onContext, true);
-  addEventListener("keydown", onKeyDown, true);
+  addEventListener("keydown", onKeyDown2, true);
   addEventListener("visibilitychange", onVisibility, true);
   addEventListener("blur", onVisibility, true);
   if (["greasyfork.org", "github.com"].includes(hostname))

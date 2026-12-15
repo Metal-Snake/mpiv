@@ -1,5 +1,6 @@
 import {$new} from './dom.js';
 import * as GM from './gm.js';
+import * as KeysView from './keys-view.js';
 
 export const CSS_SETUP_X = 20;
 export const CSS_SETUP_MAX_Y = 200;
@@ -399,6 +400,7 @@ export function createSetupElement() {
             ].map($newTR)),
           ]),
         ]),
+        KeysView.createSection(), // own: configurable hotkeys
         $new('li.options.stretch', [
           $newSelect('Popup shows on', 'start', {
             context: 'Right-click / \u2261 / Ctrl',

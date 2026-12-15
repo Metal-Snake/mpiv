@@ -19,5 +19,7 @@ before taking any of it.
       merges its own version; then keep upstream's and re-add only what is missing.
 - [ ] twio142/mpiv `main`: copy image/URL to clipboard (bbcbefa), Google Lens reverse
       search on G (4017431).
-- [ ] Own idea: configurable keys (today hard-coded in `src/events.js`). tophf suggested
-      a configurable video confirmation key in #141; upstream may build this itself.
+- [ ] Configurable hotkeys, follow-ups: the help table and the "Hotkey: ..." tooltips of
+      the settings dialog still show the default keys; Shift and Ctrl (freeze, zoom,
+      force-activate) are not configurable. tophf suggested a configurable video
+      confirmation key in #141; upstream may build this itself.

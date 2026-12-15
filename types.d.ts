@@ -18,6 +18,8 @@ declare namespace mpiv {
     imgtab: boolean
     keepOnBlur: boolean
     keepVids: boolean
+    /** own: configurable hotkeys, action id -> keys, only the changed actions */
+    keys: {[action: string]: string[]}
     mute: boolean
     night: boolean
     preload: boolean

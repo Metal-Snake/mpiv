@@ -2,6 +2,7 @@ import {cfg, setCfg} from './app.js';
 import * as Config from './config.js';
 import {$$, $css, $new, $propUp, $remove, doc} from './dom.js';
 import * as GM from './gm.js';
+import * as KeysView from './keys-view.js';
 import * as Menu from './menu.js';
 import * as Req from './request.js';
 import * as Ruler from './ruler.js';
@@ -198,6 +199,7 @@ export async function setup({rule} = {}) {
       css: UI.css.value.trim(),
       delay: UI.delay.valueAsNumber * 1000,
       hosts: collectRules(),
+      keys: KeysView.collect(root), // own: configurable hotkeys
       scale: clamp(UI.scale.valueAsNumber / 100, 0, 1) + 1,
       scales: UI.scales.value
         .trim()
@@ -320,6 +322,7 @@ export async function setup({rule} = {}) {
     UI.delay.valueAsNumber = uiCfg.delay / 1000;
     UI.scale.valueAsNumber = Math.round(clamp(uiCfg.scale - 1, 0, 1) * 100);
     UI.start.onchange();
+    KeysView.render(root, uiCfg.keys); // own: configurable hotkeys
   }
 }
 

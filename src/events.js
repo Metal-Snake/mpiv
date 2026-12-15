@@ -6,6 +6,7 @@ import {doc} from './dom.js';
 import * as Gallery from './gallery.js';
 import * as GM from './gm.js';
 import * as Instagram from './instagram.js';
+import * as Keys from './keys.js';
 import * as Popup from './popup.js';
 import * as Req from './request.js';
 import * as RuleMatcher from './rule-matcher.js';
@@ -138,7 +139,7 @@ export function onMouseScroll(e) {
 
 export function onKeyDown(e) {
   // Synthesized events may be of the wrong type and not have a `key`
-  const key = describeKey(e);
+  const key = Keys.translate(describeKey(e), cfg.keys); // own: configurable hotkeys
   const p = ai.popupShown;
   if (!p && key === '^Control') {
     addEventListener('keyup', onKeyUp, true);

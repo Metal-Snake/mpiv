@@ -9,6 +9,18 @@ Own files, kept apart from upstream's so merges stay free of conflicts: `FORK.md
 `scripts/fork-check.*`. Change upstream
 files (`src/`, `README.md`, ...) only for real changes to the script.
 
+## Own changes to the script
+
+Each lives in files of its own where possible; lines changed in upstream files carry an
+`// own:` comment, so they are easy to find when a merge conflicts.
+
+- Configurable hotkeys in the popup (settings dialog, "Hotkeys in the popup..."):
+  `src/keys.js` (logic, no imports), `src/keys-view.js` (dialog section),
+  `tests/keys.test.cjs`. Upstream files touched: `src/events.js` (one line in `onKeyDown`
+  translates the pressed key, so upstream's `switch` stays as it is), `src/config.js`
+  (`keys` default), `src/setup.js` (render and collect), `src/setup-view.js` (adds the
+  section), `types.d.ts`. Stored in `cfg.keys`, only the actions the user changed.
+
 ## Branches and remotes
 
 - `main`: the own version (upstream plus own changes).
