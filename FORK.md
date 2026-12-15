@@ -5,7 +5,8 @@ This repository is an own copy of [tophf/mpiv](https://github.com/tophf/mpiv). I
 the own update server as `userscripts/scripts/mpiv/mpiv.user.js`.
 
 Own files, kept apart from upstream's so merges stay free of conflicts: `FORK.md`,
-`FORK-CHECK.md`, `TODO.md`, `scripts/publish.sh`, `scripts/fork-check.*`. Change upstream
+`FORK-CHECK.md`, `TODO.md`, `scripts/publish.sh`, `scripts/check-private-values.sh`,
+`scripts/fork-check.*`. Change upstream
 files (`src/`, `README.md`, ...) only for real changes to the script.
 
 ## Branches and remotes
@@ -13,6 +14,16 @@ files (`src/`, `README.md`, ...) only for real changes to the script.
 - `main`: the own version (upstream plus own changes).
 - `origin`: the own fork on GitHub, https://github.com/Metal-Snake/mpiv. Nothing has been
   pushed to it yet; push only on purpose.
+
+## No private values on GitHub
+
+The address of the own server and similar values must never reach GitHub. They are kept in
+`setup/forks.conf` of the userscripts repository (`server_base_url`, `push_blocklist`), never
+in this repository. `.githooks/pre-push` runs `scripts/check-private-values.sh`, which refuses
+a push whose new commits contain them in changed lines or commit messages. Without
+`setup/forks.conf` (another clone) every push is refused; `SKIP_PRIVATE_CHECK=1 git push`
+overrides that. The hook also runs upstream's lint and tests, as upstream intended; it was not
+executable before, so it never ran.
 - `upstream`: https://github.com/tophf/mpiv, branch `master`.
 
 ## Setup after cloning
