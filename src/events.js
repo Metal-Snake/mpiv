@@ -21,6 +21,7 @@ export let ctrl;
 export let hoverNode;
 let hoverEvent, hoverNodeOut, hoverStart, hoverTimer;
 let ignoreKeyHeld;
+let lastPointer; // own: last mouse position seen by trackMouse(), for hoverAgain()
 
 function clearHoverData() {
   hoverNode = hoverNodeOut = hoverEvent = null;
@@ -314,14 +315,36 @@ export function onContext(e) {
 /** Own addition: the "Open popup" hotkey (keys.js) starts the popup for the hovered target,
  * like a right-click does in onContext(), whatever "Popup shows on" is set to. */
 function openPopupByKey(e) {
+  if (!ai.node && !hoverEvent)
+    hoverAgain();
   if (!ai.node && hoverEvent)
     onMouseOverThrottled(true);
   if (!ai.node)
     return; // nothing hovered: leave the key to the page
-  clearTimeout(ai.timer); // "automatically" may still be waiting for its delay
-  ai.force = true;
-  App.start();
+  // With Ctrl held, App.activate() may have force-started the popup already (Ctrl is part
+  // of the hotkey); starting it again would leave the first popup behind on the page.
+  if (!(ai.force && ai.timerStatus)) {
+    clearTimeout(ai.timer); // "automatically" may still be waiting for its delay
+    ai.force = true;
+    App.start();
+  }
   dropEvent(e);
+}
+
+/** Own addition: after a popup was closed by a key the mouse may still rest on the target,
+ * but no new mouseover comes, so nothing would be hovered. Take the element under the mouse
+ * (the innermost one matching :hover) as if the mouse had just entered it. */
+function hoverAgain() {
+  const hovered = [...doc.querySelectorAll(':hover')].pop();
+  if (!hovered)
+    return;
+  let {x, y} = lastPointer || {};
+  if (x === undefined) {
+    const r = hovered.getBoundingClientRect();
+    x = r.left + r.width / 2;
+    y = r.top + r.height / 2;
+  }
+  onMouseOver({target: hovered, clientX: x, clientY: y, shiftKey: false});
 }
 
 export function onVisibility(/*e*/) {
@@ -354,6 +377,7 @@ export function toggle(enable) {
 export function trackMouse(e) {
   const cx = ai.cx = e.clientX;
   const cy = ai.cy = e.clientY;
+  lastPointer = {x: cx, y: cy}; // own: for hoverAgain()
   const r = ai.rect ||= Calc.rect();
   ai.rectHovered = !r ? false :
     cx > r.left - 2 && cx < r.right + 2 &&

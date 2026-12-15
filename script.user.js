@@ -3798,6 +3798,7 @@ var hoverNodeOut;
 var hoverStart;
 var hoverTimer;
 var ignoreKeyHeld;
+var lastPointer;
 function clearHoverData() {
   hoverNode = hoverNodeOut = hoverEvent = null;
 }
@@ -4051,14 +4052,30 @@ function onContext(e) {
   }
 }
 function openPopupByKey(e) {
+  if (!ai.node && !hoverEvent)
+    hoverAgain();
   if (!ai.node && hoverEvent)
     onMouseOverThrottled(true);
   if (!ai.node)
     return;
-  clearTimeout(ai.timer);
-  ai.force = true;
-  start();
+  if (!(ai.force && ai.timerStatus)) {
+    clearTimeout(ai.timer);
+    ai.force = true;
+    start();
+  }
   dropEvent(e);
+}
+function hoverAgain() {
+  const hovered = [...doc.querySelectorAll(":hover")].pop();
+  if (!hovered)
+    return;
+  let { x, y } = lastPointer || {};
+  if (x === void 0) {
+    const r = hovered.getBoundingClientRect();
+    x = r.left + r.width / 2;
+    y = r.top + r.height / 2;
+  }
+  onMouseOver({ target: hovered, clientX: x, clientY: y, shiftKey: false });
 }
 function onVisibility() {
   ctrl = false;
@@ -4088,6 +4105,7 @@ function trackMouse(e) {
   var _a;
   const cx = ai.cx = e.clientX;
   const cy = ai.cy = e.clientY;
+  lastPointer = { x: cx, y: cy };
   const r = (_a = ai).rect || (_a.rect = rect());
   ai.rectHovered = !r ? false : cx > r.left - 2 && cx < r.right + 2 && cy > r.top - 2 && cy < r.bottom + 2;
 }

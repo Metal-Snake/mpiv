@@ -21,7 +21,10 @@ Each lives in files of its own where possible; lines changed in upstream files c
   (`keys` default), `src/setup.js` (render and collect), `src/setup-view.js` (adds the
   section), `types.d.ts`. Stored in `cfg.keys`, only the actions the user changed.
   The action "Open popup" (no default key) is handled in `src/events.js` before upstream's
-  `switch`, by `openPopupByKey()`, the way a right-click starts the popup.
+  `switch`, by `openPopupByKey()`, the way a right-click starts the popup. When the mouse
+  rests on the target after a popup was closed by a key, no mouseover comes, so
+  `hoverAgain()` takes the innermost `:hover` element and the last position `trackMouse()`
+  saw; a popup that `activate()` already force-started (Ctrl held) is not started twice.
 - "Keep opened popup" option (`keepOpen`): a popup opened on purpose (`ai.force`: right-click,
   Ctrl, "Open popup" hotkey) closes only on a click or a key, like upstream's
   "Keep playing video" does for videos. One condition added to `canClose()` in `src/app.js`,
