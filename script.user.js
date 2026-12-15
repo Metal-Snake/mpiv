@@ -343,6 +343,8 @@ var DEFAULTS = (
     css: "",
     delay: 500,
     fit: "",
+    galleryNearby: true,
+    // own: see auto-gallery.js
     globalStatus: false,
     // prefer ' inside rules because " will be displayed as \"
     // example: "img[src*='icon']"
@@ -826,6 +828,70 @@ function _parse(cspValue) {
 }
 function _srcMatches(src) {
   return src instanceof RegExp ? src.test(this) : src === "*" || src && this.startsWith(src) && (src.endsWith("/") || this[src.length] === "/") || src === "'self'" && this.startsWith(location.origin + "/");
+}
+
+// src/auto-gallery.js
+var GROUP_ATTRS = ["data-lightbox", "data-fancybox", "data-gallery", "data-fslightbox", "rel"];
+var RX_REL_GROUP = /lightbox|gallery|fancybox|colorbox|shadowbox|prettyphoto|slimbox|thickbox/i;
+var MAX_NEIGHBOUR_LEVELS = 6;
+function detect(info2) {
+  const link = info2 && info2.node;
+  if (!link || link.tagName !== "A" || info2.gallery || !info2.url || info2.url !== linkUrl(link) || !RX_MEDIA_URL.test(info2.url))
+    return info2;
+  const links2 = groupLinks(link) || cfg.galleryNearby && neighbourLinks(link);
+  if (!links2)
+    return info2;
+  const items = toItems(links2);
+  if (items.length < 2)
+    return info2;
+  items.index = Math.max(0, items.findIndex((item) => item.url === info2.url));
+  return Object.assign({}, info2, {
+    // s: 'gallery' makes startGallery() read the current page instead of fetching the URL
+    rule: Object.assign({}, info2.rule, { s: "gallery" }),
+    gallery: () => items
+  });
+}
+function linkUrl(link) {
+  const ds = link.dataset;
+  const url = ds.expandedUrl || ds.fullUrl || ds.url || link.href || "";
+  return url && !url.startsWith("data:") ? rel2abs(url) : "";
+}
+function groupLinks(link) {
+  for (const attr of GROUP_ATTRS) {
+    const value = link.getAttribute(attr);
+    if (!value || attr === "rel" && !RX_REL_GROUP.test(value))
+      continue;
+    const sameGroup = [...$$(`a[${attr}]`, link.ownerDocument)].filter((a) => a.getAttribute(attr) === value);
+    return sameGroup.length > 1 ? sameGroup : null;
+  }
+  return null;
+}
+function neighbourLinks(link) {
+  let container = link.parentElement;
+  for (let level = 0; container && level < MAX_NEIGHBOUR_LEVELS; level++) {
+    const imageLinks = [...$$("a[href]", container)].filter((a) => isMediaLink(a));
+    if (imageLinks.length > 1)
+      return imageLinks;
+    if (container === link.ownerDocument.body)
+      break;
+    container = container.parentElement;
+  }
+  return null;
+}
+var isMediaLink = (a) => RX_MEDIA_URL.test(linkUrl(a));
+function toItems(links2) {
+  const seen = /* @__PURE__ */ new Set();
+  const items = [];
+  for (const a of links2) {
+    const url = linkUrl(a);
+    if (!url || seen.has(url) || !RX_MEDIA_URL.test(url))
+      continue;
+    seen.add(url);
+    const img = a.querySelector("img");
+    const desc = [a.title, img && (img.alt || img.title)].map((text) => (text || "").trim()).find((text) => text && !/^https?:\/\//.test(text));
+    items.push({ url, desc: desc || "" });
+  }
+  return items;
 }
 
 // src/instagram.js
@@ -1916,7 +1982,7 @@ function adaptiveFind(node, opts) {
   }
   if (!info2 && isPic)
     info2 = { node, rule: {}, url: src };
-  return info2;
+  return detect(info2);
 }
 function find(url, node, { noHtml, rules: rules2, skipRules } = {}) {
   let tn, isPic, html, h;
@@ -3260,6 +3326,12 @@ function createSetupElement() {
               "Keep preview on blur*",
               "keepOnBlur",
               "i.e. when mouse pointer moves outside the page"
+            ),
+            // own: albums from neighbouring image links (auto-gallery.js)
+            $newCheck(
+              "Albums from nearby links*",
+              "galleryNearby",
+              "Image links close to each other form an album, also without a lightbox\ngroup or a site rule. Lightbox groups always form albums."
             ),
             // own: keep a popup opened on purpose
             $newCheck(

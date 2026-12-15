@@ -33,6 +33,13 @@ Each lives in files of its own where possible; lines changed in upstream files c
   margin and custom CSS) is collapsible and collapsed by default: `src/setup-view.js`
   (`details` around both rows, the style row is a `div` now, so `.options`/`.stretch` rules
   no longer require an `li`; `cssSectionOnToggle()` sizes the CSS field when opened).
+- Albums without a site rule: `src/auto-gallery.js`. A hovered link straight to an image or
+  video file becomes an album of (1) the links of its lightbox group (`rel="lightbox[x]"`,
+  `rel="gallery-x"`, `data-lightbox`, `data-fancybox`, `data-gallery`, ...) or, with the
+  option "Albums from nearby links" (`galleryNearby`, on by default), (2) the image links of
+  the nearest ancestor that has more than one. Hooked in at the `return` of `adaptiveFind()`
+  in `src/rule-matcher.js`; only links whose found URL is the link target itself (no rule
+  rewrote it) are changed. Option in `src/config.js`, `src/setup-view.js`, `types.d.ts`.
 - Own built-in site rules in `src/own-rules.js`, added by one call in `src/ruler.js` after
   upstream's site rules (custom host rules still win): mactechnews.de gallery links
   (`/gallery/picture/`) show the original from `data.mactechnews.de`.

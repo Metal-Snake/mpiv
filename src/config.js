@@ -53,6 +53,7 @@ export const DEFAULTS = /** @type mpiv.Config */ {
   css: '',
   delay: 500,
   fit: '',
+  galleryNearby: true, // own: see auto-gallery.js
   globalStatus: false,
   // prefer ' inside rules because " will be displayed as \"
   // example: "img[src*='icon']"

@@ -1,4 +1,5 @@
 import {ai, cfg} from './app.js';
+import * as AutoGallery from './auto-gallery.js';
 import * as Gallery from './gallery.js';
 import * as Ruler from './ruler.js';
 import {isFunction, isVideoUrlExt, rel2abs} from './util.js';
@@ -24,7 +25,7 @@ export function adaptiveFind(node, opts) {
   }
   if (!info && isPic)
     info = {node, rule: {}, url: src};
-  return info;
+  return AutoGallery.detect(info); // own: albums without a site rule (auto-gallery.js)
 }
 
 /** @returns ?mpiv.RuleMatchInfo */

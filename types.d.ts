@@ -17,6 +17,8 @@ declare namespace mpiv {
     hosts: HostRule[]
     imgtab: boolean
     keepOnBlur: boolean
+    /** own: neighbouring image links form an album (auto-gallery.js) */
+    galleryNearby: boolean
     /** own: a popup opened on purpose closes only on a click or a key */
     keepOpen: boolean
     keepVids: boolean

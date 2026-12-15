@@ -478,6 +478,10 @@ export function createSetupElement() {
               '...until you press Esc key or click elsewhere'),
             $newCheck('Keep preview on blur*', 'keepOnBlur',
               'i.e. when mouse pointer moves outside the page'),
+            // own: albums from neighbouring image links (auto-gallery.js)
+            $newCheck('Albums from nearby links*', 'galleryNearby',
+              'Image links close to each other form an album, also without a lightbox\n' +
+              'group or a site rule. Lightbox groups always form albums.'),
             // own: keep a popup opened on purpose
             $newCheck('Keep opened popup*', 'keepOpen',
               'A popup opened by right-click, Ctrl or the "Open popup" hotkey stays when the\n' +
