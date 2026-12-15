@@ -1,0 +1,51 @@
+# Own build of MPIV
+
+This repository is an own copy of [tophf/mpiv](https://github.com/tophf/mpiv). It lives in
+`userscripts/forks/mpiv` (ignored by the userscripts repository) and publishes its build to
+the own update server as `userscripts/scripts/mpiv/mpiv.user.js`.
+
+Own files, kept apart from upstream's so merges stay free of conflicts: `FORK.md`,
+`FORK-CHECK.md`, `TODO.md`, `scripts/publish.sh`, `scripts/fork-check.*`. Change upstream
+files (`src/`, `README.md`, ...) only for real changes to the script.
+
+## Branches and remotes
+
+- `main`: the own version (upstream plus own changes).
+- `origin`: the own fork on GitHub, https://github.com/Metal-Snake/mpiv. Nothing has been
+  pushed to it yet; push only on purpose.
+- `upstream`: https://github.com/tophf/mpiv, branch `master`.
+
+## Setup after cloning
+
+```sh
+pnpm install              # also installs the pre-commit hook that rebuilds script.user.js
+git config core.fileMode false   # the hook installer makes .githooks/pre-commit executable
+```
+
+## Taking upstream changes
+
+```sh
+git fetch upstream
+git log --oneline main..upstream/master   # what is new
+git merge upstream/master                  # script.user.js conflicts: run pnpm run build, add it
+pnpm test
+scripts/publish.sh
+```
+
+Then commit the published file in the userscripts repository.
+
+## Publishing
+
+`scripts/publish.sh` builds and writes `../../scripts/mpiv/mpiv.user.js` with an own header:
+name "Mouseover Popup Image Viewer (own build)", namespace of the own server (so it does not
+replace the Greasy Fork install of the original), download/update URLs of the own server,
+and version `<upstream version>.<commit count>`, so every commit raises the version.
+The server address is not in this repository (it would end up on GitHub): the script reads
+`server_base_url` from `setup/forks.conf` of the userscripts repository, or from the
+environment variable `MPIV_SERVER_BASE_URL`.
+It publishes committed work only. `scripts/publish.sh --check` prints the version.
+
+## Fork check
+
+Once a month upstream and all its forks are checked for work worth taking: see
+`FORK-CHECK.md`.
