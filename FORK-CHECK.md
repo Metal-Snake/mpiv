@@ -36,8 +36,8 @@ month old.
 
 As of 2026-12-15 (first full review): 31 repositories, 37 branch heads in
 `scripts/fork-heads.tsv`. Candidates are in `TODO.md`. Open upstream issues of interest:
-tophf/mpiv#140 (Ctrl for videos on Reels), #139 (Instagram gallery), #136 (limit preview
-size).
+tophf/mpiv#140 (Ctrl for videos on Reels; PR #141, see `TODO.md`), #139 (Instagram
+gallery), #136 (limit preview size).
 
 Skipped as old or already upstream: mrtnmtth m4v (2022), Fawkes-Allen Flickr api_key
 (2021), jeffreychuuu c/i keys (upstream has them), gxmobile Minus/Equal zoom (upstream
@@ -45,4 +45,11 @@ has it), darkred Instagram rule (2022, rewritten upstream), Frestein (default ch
 
 ## Decided
 
-Nothing yet.
+- No pull requests to upstream: own changes stay in this fork only (2026-12-15).
+- kuozher/mpiv `fix-safari-compat` (tophf/mpiv#137, closed by its author on 2026-10-01):
+  not taken. The commit (cf6f5a7) patches only the generated `script.user.js`, so the next
+  build would drop it. tophf found that the errors are bugs of the Safari "Userscripts"
+  extension (it lacks the nested IIFE that Violentmonkey and Tampermonkey add, and a
+  top-level `this`), and the `typeof GM_*` guards only hide that the extension cannot store
+  settings. Irrelevant with Violentmonkey; take up again only if Safari is ever needed,
+  and then in `src/`.
