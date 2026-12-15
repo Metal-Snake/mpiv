@@ -35,8 +35,10 @@ export const CSS_SETUP = /*language=css*/ `
     min-height: min(430px, calc(100vh - ${CSS_SETUP_MAX_Y}px));
     max-height: calc(100vh - ${CSS_SETUP_MAX_Y}px);
     overflow-y: auto;
-    margin: 0 0 15px 0;
-    padding: 0;
+    /* own: room for the -3px side margins of li.rules, so no horizontal scrollbar */
+    overflow-x: hidden;
+    margin: 0 -3px 15px;
+    padding: 0 3px;
     list-style: none;
   }
   li {
