@@ -2597,8 +2597,6 @@ var CSS2 = `
     grid-template-columns: repeat(2, max-content minmax(8em, 1fr) max-content);
     gap: .2em .5em;
     align-items: center;
-    max-height: 30vh;
-    overflow-y: auto;
   }
   #_keys input {
     font: inherit;
@@ -2762,8 +2760,10 @@ var CSS_SETUP = (
     text-align:left;
   }
   ul {
-    min-height: 430px;
+    /* own: scroll instead of spilling out of the dialog when the window is low */
+    min-height: min(430px, calc(100vh - ${CSS_SETUP_MAX_Y}px));
     max-height: calc(100vh - ${CSS_SETUP_MAX_Y}px);
+    overflow-y: auto;
     margin: 0 0 15px 0;
     padding: 0;
     list-style: none;
@@ -2771,6 +2771,14 @@ var CSS_SETUP = (
   li {
     margin: 0;
     padding: .25em 0;
+  }
+  /* own: only the host rules shrink, and not below a few lines; the rest scrolls */
+  ul > * {
+    flex-shrink: 0;
+  }
+  ul > li.rules {
+    flex-shrink: 1;
+    min-height: 6em;
   }
   li.options {
     display: flex;
@@ -3315,7 +3323,8 @@ function createSetupElement() {
             )
           )
         ]),
-        $new("li", {
+        $new("li.rules", {
+          // own: class for the CSS above
           style: "margin-left: -3px; margin-right: -3px; overflow-y: auto; padding-left: 3px; padding-right: 3px;"
         }, [
           $new(

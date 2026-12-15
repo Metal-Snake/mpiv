@@ -11,8 +11,6 @@ const CSS = `
     grid-template-columns: repeat(2, max-content minmax(8em, 1fr) max-content);
     gap: .2em .5em;
     align-items: center;
-    max-height: 30vh;
-    overflow-y: auto;
   }
   #_keys input {
     font: inherit;

@@ -31,8 +31,10 @@ export const CSS_SETUP = /*language=css*/ `
     text-align:left;
   }
   ul {
-    min-height: 430px;
+    /* own: scroll instead of spilling out of the dialog when the window is low */
+    min-height: min(430px, calc(100vh - ${CSS_SETUP_MAX_Y}px));
     max-height: calc(100vh - ${CSS_SETUP_MAX_Y}px);
+    overflow-y: auto;
     margin: 0 0 15px 0;
     padding: 0;
     list-style: none;
@@ -40,6 +42,14 @@ export const CSS_SETUP = /*language=css*/ `
   li {
     margin: 0;
     padding: .25em 0;
+  }
+  /* own: only the host rules shrink, and not below a few lines; the rest scrolls */
+  ul > * {
+    flex-shrink: 0;
+  }
+  ul > li.rules {
+    flex-shrink: 1;
+    min-height: 6em;
   }
   li.options {
     display: flex;
@@ -541,7 +551,7 @@ export function createSetupElement() {
             $new('input#_search',
               {type: 'search', placeholder: 'Search', style: 'width: 10em; margin-left: 1em'})),
         ]),
-        $new('li', {
+        $new('li.rules', { // own: class for the CSS above
           style: 'margin-left: -3px; margin-right: -3px; overflow-y: auto; ' +
                  'padding-left: 3px; padding-right: 3px;',
         }, [
