@@ -70,6 +70,7 @@ export const DEFAULTS = /** @type mpiv.Config */ {
   }],
   imgtab: false,
   keepOnBlur: false,
+  keepOpen: false, // own: see canClose() in app.js
   keepVids: false,
   keys: {}, // own: configurable hotkeys, only the changed actions (see keys.js)
   mute: false,

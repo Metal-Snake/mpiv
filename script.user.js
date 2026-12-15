@@ -360,6 +360,8 @@ var DEFAULTS = (
     }],
     imgtab: false,
     keepOnBlur: false,
+    keepOpen: false,
+    // own: see canClose() in app.js
     keepVids: false,
     keys: {},
     // own: configurable hotkeys, only the changed actions (see keys.js)
@@ -3220,6 +3222,12 @@ function createSetupElement() {
               "Keep preview on blur*",
               "keepOnBlur",
               "i.e. when mouse pointer moves outside the page"
+            ),
+            // own: keep a popup opened on purpose
+            $newCheck(
+              "Keep opened popup*",
+              "keepOpen",
+              'A popup opened by right-click, Ctrl or the "Open popup" hotkey stays when the\nmouse leaves it, until you click, press Esc or the hotkey again.'
             )
           ]),
           $new([
@@ -4092,7 +4100,7 @@ function checkProgress({ start: startValue } = {}) {
     timerProgress = setInterval(checkProgress, 150);
   }
 }
-var canClose = (p = ai.popup) => !p || (isVideo(p) ? !cfg.keepVids : document.fullscreenElement !== p);
+var canClose = (p = ai.popup) => !p || (isVideo(p) ? !cfg.keepVids : document.fullscreenElement !== p) && !(cfg.keepOpen && ai.force);
 function canCommit(w, h) {
   if (!ai.force && ai.rect && !ai.gItems && Math.max(w / (ai.rect.width || 1), h / (ai.rect.height || 1)) < cfg.scale) {
     deactivate();

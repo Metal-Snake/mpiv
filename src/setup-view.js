@@ -474,6 +474,10 @@ export function createSetupElement() {
               '...until you press Esc key or click elsewhere'),
             $newCheck('Keep preview on blur*', 'keepOnBlur',
               'i.e. when mouse pointer moves outside the page'),
+            // own: keep a popup opened on purpose
+            $newCheck('Keep opened popup*', 'keepOpen',
+              'A popup opened by right-click, Ctrl or the "Open popup" hotkey stays when the\n' +
+              'mouse leaves it, until you click, press Esc or the hotkey again.'),
           ]),
           $new([
             $newCheck('Show complete image*', 'waitLoad',

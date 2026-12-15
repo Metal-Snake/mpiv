@@ -84,7 +84,7 @@ export const canClose = (p = ai.popup) => !p || (
   isVideo(p)
     ? !cfg.keepVids
     : document.fullscreenElement !== p
-);
+) && !(cfg.keepOpen && ai.force); // own: keep a popup opened on purpose (right-click, Ctrl, hotkey)
 
 export function canCommit(w, h) {
   if (!ai.force && ai.rect && !ai.gItems &&
