@@ -33,6 +33,9 @@ Each lives in files of its own where possible; lines changed in upstream files c
   margin and custom CSS) is collapsible and collapsed by default: `src/setup-view.js`
   (`details` around both rows, the style row is a `div` now, so `.options`/`.stretch` rules
   no longer require an `li`; `cssSectionOnToggle()` sizes the CSS field when opened).
+- Own built-in site rules in `src/own-rules.js`, added by one call in `src/ruler.js` after
+  upstream's site rules (custom host rules still win): mactechnews.de gallery links
+  (`/gallery/picture/`) show the original from `data.mactechnews.de`.
 - Settings dialog scrolls when the window is too low (upstream let it spill out of the
   dialog): CSS in `src/setup-view.js` (`ul` gets `overflow-y` and no `min-height`; nothing
   inside shrinks or scrolls on its own).

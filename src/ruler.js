@@ -3,6 +3,7 @@ import {nonce, setNonce} from './csp.js';
 import {$, $many, $propUp, doc} from './dom.js';
 import * as GM from './gm.js';
 import * as Instagram from './instagram.js';
+import {addOwnRules} from './own-rules.js';
 import * as Req from './request.js';
 import * as RuleMatcher from './rule-matcher.js';
 import {addBuiltinRules} from './rules.js';
@@ -233,6 +234,7 @@ export function init() {
     }); break;
   }
 
+  addOwnRules(rules); // own: site rules of this fork (own-rules.js)
   addBuiltinRules(rules);
 }
 

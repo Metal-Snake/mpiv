@@ -1016,6 +1016,15 @@ function gallery(text, doc2, url, m) {
   return items;
 }
 
+// src/own-rules.js
+function addOwnRules(rules2) {
+  if (dotDomain.endsWith(".mactechnews.de"))
+    rules2.push({
+      r: /mactechnews\.de\/gallery\/picture\//,
+      q: "#ContentPlaceHolder1_PictureAnchor"
+    });
+}
+
 // src/rules.js
 var addBuiltinRules = (rules2) => rules2.push(
   {
@@ -1743,6 +1752,7 @@ function init2() {
       });
       break;
   }
+  addOwnRules(rules);
   addBuiltinRules(rules);
 }
 function format(rule, { expand } = {}) {
