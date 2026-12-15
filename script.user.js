@@ -2764,8 +2764,8 @@ var CSS_SETUP = (
     text-align:left;
   }
   ul {
-    /* own: scroll instead of spilling out of the dialog when the window is low */
-    min-height: min(430px, calc(100vh - ${CSS_SETUP_MAX_Y}px));
+    /* own: scroll instead of spilling out of the dialog when the window is low; no
+       min-height, which kept room for the host rules, now collapsed by default */
     max-height: calc(100vh - ${CSS_SETUP_MAX_Y}px);
     overflow-y: auto;
     /* own: room for the -3px side margins of li.rules, so no horizontal scrollbar */
@@ -2778,13 +2778,9 @@ var CSS_SETUP = (
     margin: 0;
     padding: .25em 0;
   }
-  /* own: only the host rules shrink, and not below a few lines; the rest scrolls */
+  /* own: nothing shrinks or scrolls on its own; the whole list scrolls */
   ul > * {
     flex-shrink: 0;
-  }
-  ul > li.rules {
-    flex-shrink: 1;
-    min-height: 6em;
   }
   li.options, .options { /* own: also the style row in its details */
     display: flex;
@@ -3327,35 +3323,43 @@ function createSetupElement() {
             $new("textarea#_cssApp", { spellcheck: false, hidden: true, readOnly: true, rows: 30 })
           ])
         ])),
-        $new("li.flex", { style: "justify-content: space-between;" }, [
+        // own: collapsible like "Help & hotkeys...", collapsed by default, and without a
+        // scrollbar of its own (the whole list scrolls); setup.js opens it to show a rule
+        $new("li", $new("details#_rulesSection", [
           $new(
-            "div",
-            $newLink("Custom host rules:", `${MPIV_BASE_URL}Custom-host-rules`)
+            "summary",
+            { style: "cursor: pointer; margin-bottom: .25em" },
+            $new("b", "Custom host rules...")
           ),
-          $new("div", { style: "white-space: pre-line" }, [
-            "To disable, put any symbol except ",
-            $new("code", "a..z 0..9 - ."),
-            '\nin "d" value, for example ',
-            $new("code", '"d": "!foo.com"')
-          ]),
-          $new(
-            "div",
+          $new("div.flex", { style: "justify-content: space-between; padding: .25em 0" }, [
             $new(
-              "input#_search",
-              { type: "search", placeholder: "Search", style: "width: 10em; margin-left: 1em" }
+              "div",
+              $newLink("Custom host rules:", `${MPIV_BASE_URL}Custom-host-rules`)
+            ),
+            $new("div", { style: "white-space: pre-line" }, [
+              "To disable, put any symbol except ",
+              $new("code", "a..z 0..9 - ."),
+              '\nin "d" value, for example ',
+              $new("code", '"d": "!foo.com"')
+            ]),
+            $new(
+              "div",
+              $new(
+                "input#_search",
+                { type: "search", placeholder: "Search", style: "width: 10em; margin-left: 1em" }
+              )
             )
-          )
-        ]),
-        $new("li.rules", {
-          // own: class for the CSS above
-          style: "margin-left: -3px; margin-right: -3px; overflow-y: auto; padding-left: 3px; padding-right: 3px;"
-        }, [
-          $new(
-            "div#_rules.column",
-            $new("textarea", { spellcheck: false, rows: 1 })
-          )
-        ]),
-        $new("li#_rules2")
+          ]),
+          $new("div", {
+            style: "margin-left: -3px; margin-right: -3px; padding-left: 3px; padding-right: 3px;"
+          }, [
+            $new(
+              "div#_rules.column",
+              $new("textarea", { spellcheck: false, rows: 1 })
+            )
+          ]),
+          $new("div#_rules2")
+        ]))
       ]),
       $new("div.flex", [
         $new("button#_ok", { accessKey: "o" }, "OK"),
@@ -3605,6 +3609,7 @@ async function setup({ rule } = {}) {
       from = [...$$('[style*="height"]', this)].find((_) => _ !== el);
   }
   function installRule(rule2) {
+    UI._rulesSection.open = true;
     const inputs = UI._rules.children;
     let el = [...inputs].find((el2) => deepEqual(el2[RULE], rule2));
     if (!el) {
@@ -3680,6 +3685,7 @@ function setupClickedRule(event) {
 }
 async function setupRuleInstaller(e) {
   dropEvent(e);
+  UI._rulesSection.open = true;
   const parent2 = UI._rules2;
   this.disabled = true;
   this.textContent = "Loading...";

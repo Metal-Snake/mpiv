@@ -259,6 +259,7 @@ export async function setup({rule} = {}) {
   }
 
   function installRule(rule) {
+    UI._rulesSection.open = true; // own: the section is collapsed by default
     const inputs = UI._rules.children;
     let el = [...inputs].find(el => deepEqual(el[RULE], rule));
     if (!el) {
@@ -338,6 +339,7 @@ export function setupClickedRule(event) {
 /** @this {HTMLButtonElement} */
 async function setupRuleInstaller(e) {
   dropEvent(e);
+  UI._rulesSection.open = true; // own: the section is collapsed by default
   const parent = UI._rules2;
   this.disabled = true;
   this.textContent = 'Loading...';

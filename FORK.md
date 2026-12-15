@@ -31,8 +31,11 @@ Each lives in files of its own where possible; lines changed in upstream files c
   (`details` around both rows, the style row is a `div` now, so `.options`/`.stretch` rules
   no longer require an `li`; `cssSectionOnToggle()` sizes the CSS field when opened).
 - Settings dialog scrolls when the window is too low (upstream let it spill out of the
-  dialog): CSS in `src/setup-view.js` (`ul` gets `overflow-y`, a lower `min-height`; only
-  the host rules shrink, down to `6em`) and class `rules` on their `li`.
+  dialog): CSS in `src/setup-view.js` (`ul` gets `overflow-y` and no `min-height`; nothing
+  inside shrinks or scrolls on its own).
+- "Custom host rules..." is collapsible and collapsed by default, without a scrollbar of its
+  own: `src/setup-view.js` (`details#_rulesSection` around header, rules and `#_rules2`);
+  `src/setup.js` opens it in `installRule()` and `setupRuleInstaller()` ("Find rule...").
 
 ## Branches and remotes
 
