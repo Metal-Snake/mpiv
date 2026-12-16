@@ -42,7 +42,8 @@ Each lives in files of its own where possible; lines changed in upstream files c
   rewrote it) are changed. Option in `src/config.js`, `src/setup-view.js`, `types.d.ts`.
 - Own built-in site rules in `src/own-rules.js`, added by one call in `src/ruler.js` after
   upstream's site rules (custom host rules still win): mactechnews.de gallery links
-  (`/gallery/picture/`) show the original from `data.mactechnews.de`.
+  (`/gallery/picture/`) show the original from `data.mactechnews.de`; golem.de article
+  galleries (`div.go-gallery`) open as an album of the originals (`thumbNNN/` folder dropped).
 - Settings dialog scrolls when the window is too low (upstream let it spill out of the
   dialog): CSS in `src/setup-view.js` (`ul` gets `overflow-y` and no `min-height`; nothing
   inside shrinks or scrolls on its own).

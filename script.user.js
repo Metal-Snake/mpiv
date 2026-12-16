@@ -1089,6 +1089,25 @@ function addOwnRules(rules2) {
       r: /mactechnews\.de\/gallery\/picture\//,
       q: "#ContentPlaceHolder1_PictureAnchor"
     });
+  if (dotDomain.endsWith(".golem.de"))
+    rules2.push({
+      r: /\/\/scr\d*\.golem\.de\/screenshots\/.+?\/thumb\d+\/[^/?#]+$/,
+      s: "gallery",
+      g: golemGallery
+    });
+}
+var RX_GOLEM_THUMB = /\/thumb\d+(\/[^/?#]+)$/;
+function golemGallery(text, doc2, docUrl, match, rule, node) {
+  const original = (url) => url.replace(RX_GOLEM_THUMB, "$1");
+  const gallery2 = node.closest(".go-gallery");
+  const images = gallery2 ? [...gallery2.querySelectorAll("img")] : [node];
+  const items = images.map((img) => ({
+    url: original(img.currentSrc || img.src),
+    desc: img.alt
+    // the caption without the "Bild 3/30:" counter
+  }));
+  items.index = Math.max(0, images.indexOf(node));
+  return items;
 }
 
 // src/rules.js
