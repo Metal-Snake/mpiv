@@ -46,7 +46,9 @@ Each lives in files of its own where possible; lines changed in upstream files c
   galleries (`div.go-gallery`) open as an album of the originals (`thumbNNN/` folder dropped).
 - Settings dialog scrolls when the window is too low (upstream let it spill out of the
   dialog): CSS in `src/setup-view.js` (`ul` gets `overflow-y` and no `min-height`; nothing
-  inside shrinks or scrolls on its own).
+  inside shrinks or scrolls on its own). The option rows do not wrap either (`li.row` had
+  `flex-wrap: wrap`, so a scrollbar moved the third checkbox column below the others): fields
+  shrink and labels wrap instead.
 - "Custom host rules..." is collapsible and collapsed by default, without a scrollbar of its
   own: `src/setup-view.js` (`details#_rulesSection` around header, rules and `#_rules2`);
   `src/setup.js` opens it in `installRule()` and `setupRuleInstaller()` ("Find rule...").

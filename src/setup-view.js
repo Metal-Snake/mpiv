@@ -54,9 +54,22 @@ export const CSS_SETUP = /*language=css*/ `
     align-items: center;
     justify-content: space-between;
   }
+  /* own: rows never wrap or spill out (the list clips at its right edge). When space gets
+     short, e.g. a classic scrollbar appears or the font is wider, the fields shrink and long
+     checkbox labels wrap, so the checkboxes stay in three columns. */
+  li.options > *, .options > * {
+    min-width: 0;
+  }
+  li.options select {
+    max-width: 100%;
+  }
   li.row {
     align-items: start;
-    flex-wrap: wrap;
+    flex-wrap: nowrap; /* own: was wrap, which moved the third column below the others */
+    gap: 1em;
+  }
+  li.row > * {
+    flex: 0 1 auto;
   }
   li.row label {
     display: flex;
