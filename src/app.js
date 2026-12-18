@@ -87,6 +87,13 @@ export const canClose = (p = ai.popup) => !p || (
 ) && !(cfg.keepOpen && ai.force); // own: keep a popup opened on purpose (right-click, Ctrl, hotkey)
 
 export function canCommit(w, h) {
+  // own: a bigger guess that turned out smaller than the page's picture -> next URL; before
+  // the size check below, which would close the popup instead
+  if (isSmallerThanNode(w, h) && (ai.urls || []).length) {
+    stopTimers();
+    handleError({type: 'error'});
+    return true;
+  }
   if (!ai.force && ai.rect && !ai.gItems &&
       Math.max(w / (ai.rect.width || 1), h / (ai.rect.height || 1)) <
         cfg.scale) {
@@ -106,6 +113,22 @@ export function canCommit(w, h) {
     ai.committed = true;
   }
   return true;
+}
+
+/**
+ * Own addition: a rule may offer several URLs, the "bigger" guess first (e.g. a size parameter
+ * removed). If that guess loads but has fewer pixels than the picture already shown on the
+ * page, it is worse, so canCommit() moves on to the next URL as if it had failed to load.
+ * w and h come from checkProgress(), which may use the window size while the image has no
+ * natural size yet; only a real natural size counts.
+ */
+function isSmallerThanNode(w, h) {
+  const node = ai.node;
+  const nodeW = node && node.naturalWidth;
+  const nodeH = node && node.naturalHeight;
+  const popup = ai.popup;
+  if (!popup || !popup.naturalWidth) return false;
+  return nodeW > 0 && nodeH > 0 && w * h < nodeW * nodeH;
 }
 
 export async function commit() {

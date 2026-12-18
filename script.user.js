@@ -4280,6 +4280,11 @@ function checkProgress({ start: startValue } = {}) {
 }
 var canClose = (p = ai.popup) => !p || (isVideo(p) ? !cfg.keepVids : document.fullscreenElement !== p) && !(cfg.keepOpen && ai.force);
 function canCommit(w, h) {
+  if (isSmallerThanNode(w, h) && (ai.urls || []).length) {
+    stopTimers();
+    handleError({ type: "error" });
+    return true;
+  }
   if (!ai.force && ai.rect && !ai.gItems && Math.max(w / (ai.rect.width || 1), h / (ai.rect.height || 1)) < cfg.scale) {
     deactivate();
     return false;
@@ -4297,6 +4302,14 @@ function canCommit(w, h) {
     ai.committed = true;
   }
   return true;
+}
+function isSmallerThanNode(w, h) {
+  const node = ai.node;
+  const nodeW = node && node.naturalWidth;
+  const nodeH = node && node.naturalHeight;
+  const popup = ai.popup;
+  if (!popup || !popup.naturalWidth) return false;
+  return nodeW > 0 && nodeH > 0 && w * h < nodeW * nodeH;
 }
 async function commit() {
   const p = ai.popupShown = ai.popup;

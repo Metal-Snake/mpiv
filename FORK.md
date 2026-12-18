@@ -25,6 +25,9 @@ Each lives in files of its own where possible; lines changed in upstream files c
   rests on the target after a popup was closed by a key, no mouseover comes, so
   `hoverAgain()` takes the innermost `:hover` element and the last position `trackMouse()`
   saw; a popup that `activate()` already force-started (Ctrl held) is not started twice.
+- Smaller guess falls back: when a rule gives several URLs and the first one loads with fewer
+  pixels than the hovered picture, the next URL is used as if the first had failed
+  (`isSmallerThanNode()` checked first in `canCommit()` in `src/app.js`).
 - "Keep opened popup" option (`keepOpen`): a popup opened on purpose (`ai.force`: right-click,
   Ctrl, "Open popup" hotkey) closes only on a click or a key, like upstream's
   "Keep playing video" does for videos. One condition added to `canClose()` in `src/app.js`,
