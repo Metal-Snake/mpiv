@@ -657,9 +657,9 @@ function rect() {
   let i = 0;
   do {
     const bounds = n.getBoundingClientRect();
-    const area = bounds.width * bounds.height;
-    if (area > maxArea) {
-      maxArea = area;
+    const area2 = bounds.width * bounds.height;
+    if (area2 > maxArea) {
+      maxArea = area2;
       maxBounds = bounds;
     }
   } while ((n = nested[i++]) && node.contains(n));
@@ -2468,6 +2468,31 @@ function displayKey(key) {
   return [...modifiers].map((m) => MODIFIER_NAMES[m]).join("") + readable;
 }
 
+// src/overlay.js
+var MAX_OVERLAY_RATIO = 1.5;
+var MAX_LAYERS = 20;
+function findBelow(hovered, pointer) {
+  if (!hovered || !pointer || pointer.clientX == null)
+    return null;
+  const hoveredArea = area(hovered);
+  const layers = document.elementsFromPoint(pointer.clientX, pointer.clientY).slice(0, MAX_LAYERS);
+  for (const layer of layers) {
+    if (layer.tagName !== "IMG" || layer === hovered || layer === ai.popup)
+      continue;
+    const pictureArea = area(layer);
+    if (!pictureArea || hoveredArea > pictureArea * MAX_OVERLAY_RATIO)
+      continue;
+    const info2 = adaptiveFind(layer);
+    if (info2 && info2.url)
+      return info2;
+  }
+  return null;
+}
+function area(element) {
+  const { width, height } = element.getBoundingClientRect();
+  return width * height;
+}
+
 // src/popup-video.js
 var ACtx;
 function create2(volume) {
@@ -3944,7 +3969,9 @@ function onMouseOverThrottled(force) {
     return;
   if (!rules)
     init2();
-  const info2 = adaptiveFind(hoverNode);
+  let info2 = adaptiveFind(hoverNode);
+  if (!info2 || !info2.url)
+    info2 = findBelow(hoverNode, hoverEvent) || info2;
   if (info2 && info2.url && info2.node !== ai.node)
     activate(info2, hoverEvent);
   clearHoverData();

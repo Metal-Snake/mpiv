@@ -7,6 +7,7 @@ import * as Gallery from './gallery.js';
 import * as GM from './gm.js';
 import * as Instagram from './instagram.js';
 import * as Keys from './keys.js';
+import * as Overlay from './overlay.js';
 import * as Popup from './popup.js';
 import * as Req from './request.js';
 import * as RuleMatcher from './rule-matcher.js';
@@ -70,7 +71,9 @@ export function onMouseOverThrottled(force) {
     return;
   if (!Ruler.rules)
     Ruler.init();
-  const info = RuleMatcher.adaptiveFind(hoverNode);
+  let info = RuleMatcher.adaptiveFind(hoverNode);
+  if (!info || !info.url) // own: a picture under a transparent layer (overlay.js)
+    info = Overlay.findBelow(hoverNode, hoverEvent) || info;
   if (info && info.url && info.node !== ai.node)
     App.activate(info, hoverEvent);
   clearHoverData();

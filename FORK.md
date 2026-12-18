@@ -25,6 +25,10 @@ Each lives in files of its own where possible; lines changed in upstream files c
   rests on the target after a popup was closed by a key, no mouseover comes, so
   `hoverAgain()` takes the innermost `:hover` element and the last position `trackMouse()`
   saw; a popup that `activate()` already force-started (Ctrl held) is not started twice.
+- Look through overlays: when the hovered element yields nothing, `src/overlay.js` checks the
+  pictures under the cursor (`elementsFromPoint`) and takes the first one MPIV can show; the
+  hovered layer may be at most 1.5 times the picture's area. One hook in
+  `onMouseOverThrottled()` in `src/events.js`.
 - Smaller guess falls back: when a rule gives several URLs and the first one loads with fewer
   pixels than the hovered picture, the next URL is used as if the first had failed
   (`isSmallerThanNode()` checked first in `canCommit()` in `src/app.js`).
