@@ -1,8 +1,10 @@
 // Own addition of this fork: built-in rules for sites upstream does not cover.
 // ruler.js calls addOwnRules() after upstream's site rules; custom host rules still come
-// first, so the user can override these.
+// first, so the user can override these. addGenericSizeRule() adds a rule for all sites
+// after all site rules.
 
-import {dotDomain} from './vars.js';
+import {guessFullSize, RX_GENERIC_SIZE} from './size-guess.js';
+import {dotDomain, RX_MEDIA_URL} from './vars.js';
 
 /** @param {mpiv.HostRule[]} rules */
 export function addOwnRules(rules) {
@@ -37,4 +39,21 @@ function golemGallery(text, doc, docUrl, match, rule, node) {
   }));
   items.index = Math.max(0, images.indexOf(node));
   return items;
+}
+
+/**
+ * Generic size rule for all sites: guesses the full-size URL from typical thumbnail URLs.
+ * ruler.js inserts it after all site rules (so these win) and before upstream's last rule,
+ * which takes any media URL as it is.
+ * The patterns follow what maxurl (github.com/qsniyg/maxurl) does for many sites; the code is
+ * written anew here.
+ * @param {mpiv.HostRule[]} rules
+ */
+export function addGenericSizeRule(rules) {
+  const last = rules[rules.length - 1];
+  const beforeCatchAll = last && last.r === RX_MEDIA_URL ? rules.length - 1 : rules.length;
+  rules.splice(beforeCatchAll, 0, {
+    r: RX_GENERIC_SIZE,
+    s: m => guessFullSize(m.input),
+  });
 }

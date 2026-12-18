@@ -25,6 +25,11 @@ Each lives in files of its own where possible; lines changed in upstream files c
   rests on the target after a popup was closed by a key, no mouseover comes, so
   `hoverAgain()` takes the innermost `:hover` element and the last position `trackMouse()`
   saw; a popup that `activate()` already force-started (Ctrl held) is not started twice.
+- Generic size rule for all sites (`addGenericSizeRule()` in `src/own-rules.js`, logic in
+  `src/size-guess.js`, tests in `tests/size-guess.test.cjs`): WordPress `-300x200`, name
+  suffixes like `_thumb`, cloudimg, Cloudinary, size parameters, size folders like `/16x7/`
+  (tried as `/original/`, then removed). Inserted after all site rules, before upstream's
+  last rule `{r: RX_MEDIA_URL}`; patterns after maxurl, code written anew.
 - Look through overlays: when the hovered element yields nothing, `src/overlay.js` checks the
   pictures under the cursor (`elementsFromPoint`) and takes the first one MPIV can show; the
   hovered layer may be at most 1.5 times the picture's area. One hook in

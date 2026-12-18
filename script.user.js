@@ -1082,6 +1082,32 @@ function gallery(text, doc2, url, m) {
   return items;
 }
 
+// src/size-guess.js
+var IMAGE_EXT = "(\\.(?:jpe?g|png|gif|webp|avif))(?=$|[?#])";
+var RX_GENERIC_SIZE = new RegExp([
+  /-\d{2,4}x\d{2,4}\./,
+  /[_-](?:thumb|thumbnail|small|medium)\./,
+  /\.cloudimg\.io\//,
+  /\/image\/upload\//,
+  /\/\d{1,4}x\d{1,4}(?:-[a-z]+)?\/[^/?#]+(?:[?#]|$)/,
+  /[?&](?:w|width|h|height|resize|fit|crop|size)=/
+].map((rx) => rx.source).join("|"), "i");
+var RX_SIZE_FOLDER = /\/\d{1,4}x\d{1,4}(?:-[a-z]+)?(\/[^/?#]+)(?:[?#].*)?$/i;
+var RX_WORDPRESS_SIZE = new RegExp("-\\d{2,4}x\\d{2,4}" + IMAGE_EXT, "i");
+var RX_NAME_SUFFIX = new RegExp("[_-](?:thumb|thumbnail|small|medium)" + IMAGE_EXT, "i");
+var RX_CLOUDIMG = new RegExp("^https?://[^/]+\\.cloudimg\\.io/(?:v7|(?:width|height|bound|crop|fit|cover)/[^/]+/[^/]+)/(.+?)(?:[?#].*)?$", "i");
+var RX_CLOUDINARY = /(\/image\/upload\/)(?:[a-z]{1,2}_[^/]+\/)+/;
+var RX_SIZE_PARAMS = /\?(?:[^#]*&)?(?:w|width|h|height|resize|fit|crop|size)=[^#]*/i;
+function guessFullSize(url) {
+  const guesses = [];
+  if (RX_SIZE_FOLDER.test(url))
+    guesses.push(url.replace(RX_SIZE_FOLDER, "/original$1"), url.replace(RX_SIZE_FOLDER, "$1"));
+  const big = url.replace(RX_WORDPRESS_SIZE, "$1").replace(RX_NAME_SUFFIX, "$1").replace(RX_CLOUDIMG, (all, rest) => rest.replace(/^_([a-z0-9-]+)_\//i, (alias, host) => `https://${host.replace(/-/g, ".")}/`).replace(/^(?!https?:)/, "https://")).replace(RX_CLOUDINARY, "$1").replace(RX_SIZE_PARAMS, "");
+  if (big !== url)
+    guesses.push(big);
+  return guesses.length ? [.../* @__PURE__ */ new Set([...guesses, url])] : null;
+}
+
 // src/own-rules.js
 function addOwnRules(rules2) {
   if (dotDomain.endsWith(".mactechnews.de"))
@@ -1108,6 +1134,14 @@ function golemGallery(text, doc2, docUrl, match, rule, node) {
   }));
   items.index = Math.max(0, images.indexOf(node));
   return items;
+}
+function addGenericSizeRule(rules2) {
+  const last = rules2[rules2.length - 1];
+  const beforeCatchAll = last && last.r === RX_MEDIA_URL ? rules2.length - 1 : rules2.length;
+  rules2.splice(beforeCatchAll, 0, {
+    r: RX_GENERIC_SIZE,
+    s: (m) => guessFullSize(m.input)
+  });
 }
 
 // src/rules.js
@@ -1839,6 +1873,7 @@ function init2() {
   }
   addOwnRules(rules);
   addBuiltinRules(rules);
+  addGenericSizeRule(rules);
 }
 function format(rule, { expand } = {}) {
   const s = stringify(rule, null, " ");
